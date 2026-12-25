@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>12.25</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300&family=Noto+Sans+JP:wght@300&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, refined, a little playful at the end
+IDEA: a gift that stays shut until midnight, then opens by itself
+PICTURE: flat ribbon-tied box; lid lifts, a card rises out
+COLOUR and TYPE: white ground, black Inter ExtraLight digits, ribbon red #c8202d, warm ivory box
+LAYOUT: one centred column — counter, labels, box; overlay for the message
+*/
+:root{color-scheme:light;--ink:#111;--sub:#555;--red:#c8202d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font-family:Inter,"Noto Sans JP",system-ui,sans-serif;overflow:hidden;
+  display:grid;place-items:center;min-height:100svh}
+main{display:flex;flex-direction:column;align-items:center;gap:clamp(28px,6svh,64px);padding:24px 16px;width:100%}
+
+/* counter */
+.clock{position:relative;z-index:2;display:grid;grid-template-columns:auto auto auto auto auto;align-items:start;justify-content:center;
+  font-size:clamp(52px,17vw,104px);font-weight:200;line-height:1;column-gap:.06em}
+.grp{display:flex;flex-direction:column;align-items:center}
+.digits{display:flex}
+.cell{position:relative;width:.62em;height:1.1em;overflow:hidden;text-align:center;
+  -webkit-mask-image:linear-gradient(transparent 0,#000 18%,#000 82%,transparent 100%);
+          mask-image:linear-gradient(transparent 0,#000 18%,#000 82%,transparent 100%)}
+.cell span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s ease}
+.cell span.in{transform:translateY(-70%);opacity:0}
+.cell span.out{transform:translateY(70%);opacity:0}
+.colon{height:1.1em;display:flex;align-items:center;font-size:.8em;transform:translateY(-.06em)}
+.lab{font-size:clamp(13px,3.6vw,18px);font-weight:300;letter-spacing:.06em;margin-top:.5em;color:var(--ink)}
+
+.top{display:flex;flex-direction:column;align-items:center}
+.lead{margin:0 0 clamp(14px,3svh,24px);font-family:"Noto Sans JP",sans-serif;font-weight:300;font-size:clamp(13px,3.6vw,15px);letter-spacing:.14em;color:var(--sub);text-align:center;opacity:0;animation:fadein 1.6s ease .4s forwards}
+@keyframes fadein{to{opacity:1}}
+.lead .zero{font-family:Inter,sans-serif;font-weight:300;margin-right:.08em}
+/* gift */
+.gift{width:min(50vw,46svh * 0.62,240px);aspect-ratio:1291/2079;border:0;padding:0;background:none;display:block;cursor:default}
+.gift{position:relative}
+.gift svg{position:relative;z-index:1;width:100%;height:100%;overflow:visible;display:block}
+.burst{position:absolute;left:50%;top:64%;width:0;height:0;z-index:0;pointer-events:none}
+.dot{position:absolute;left:0;top:0;border-radius:50%;will-change:transform,opacity}
+.closed,.opened{transition:opacity .25s ease}
+.opened{opacity:0}
+.open .closed{opacity:0}.open .opened{opacity:1}
+.lid,.env{transform-box:view-box}
+.lid{transform:translateY(649px);transition:transform 1.2s cubic-bezier(.3,1.3,.45,1)}
+.env{transform:translateY(720px);transition:transform 1.1s cubic-bezier(.25,1.2,.45,1) .45s}
+.open .lid{transform:none}
+.open .env{transform:none}
+.open.ready .env{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-34px)}}
+.open.ready{cursor:pointer}
+.hint{height:20px;font-size:13px;font-weight:300;letter-spacing:.12em;color:var(--sub);opacity:0;transition:opacity .8s;margin-top:-24px}
+.ready~.hint{opacity:1}
+.hint span{display:inline-block;white-space:pre}
+.ready~.hint span{animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * 60ms + 1s)}
+@keyframes wave{0%,30%,100%{transform:none}12%{transform:translateY(-7px)}}
+
+/* overlay */
+.ov{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(72px,17svh,190px) 24px 24px;overflow:hidden;
+  background:rgba(70,70,70,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  opacity:0;pointer-events:none;transition:opacity .9s ease}
+.ov.on{opacity:1;pointer-events:auto}
+.msg{margin:0;color:#fff;text-align:center;font-family:"Noto Sans JP",sans-serif;font-weight:300;
+  font-size:clamp(24px,min(9.2vw,calc((100vw - 40px) / 10)),44px);line-height:1.55;letter-spacing:.08em;text-wrap:balance}
+.msg span{display:block;white-space:nowrap;opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease}
+.on .msg span{opacity:1;transform:none}
+.on .msg span:nth-child(2){transition-delay:.5s}
+.on .msg span:nth-child(3){transition-delay:1s}
+.player{position:relative;z-index:2;margin-top:clamp(36px,8svh,96px);display:flex;flex-direction:column;align-items:center;gap:clamp(18px,4svh,36px);opacity:0;transition:opacity 1s ease}
+.on .player{opacity:1;transition-delay:1.2s}
+.car{--w:min(90vw,460px);position:absolute;left:calc(50% - var(--w) / 2);transform-origin:100% 60%;bottom:clamp(20px,6svh,72px);width:var(--w);opacity:0;pointer-events:none;will-change:transform,opacity}
+.car img{display:block;width:100%;height:auto}
+.car-body{position:relative;transform-origin:50% 100%}
+.plate-tint{position:absolute;inset:0;opacity:0;mix-blend-mode:multiply;
+  -webkit-mask:url(plate_mask.png) 0 0/100% 100% no-repeat;mask:url(plate_mask.png) 0 0/100% 100% no-repeat}
+.car .digits{position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  filter:brightness(3.2) saturate(1.3) drop-shadow(0 0 3px rgba(90,235,160,.95)) drop-shadow(0 0 10px rgba(90,235,160,.7))}
+.wave{display:block;width:min(80vw,312px);height:64px}
+.pp{width:44px;height:44px;border:0;padding:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;border-radius:50%}
+.pp:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:2px}
+.pp svg{width:22px;height:22px;display:block}
+.pp .i-play{display:none}.pp.paused .i-play{display:block}.pp.paused .i-pause{display:none}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+  <p class="lead"><span class="zero">0</span>になったら会いましょう</p>
+  <div class="clock" id="clock" aria-live="off">
+    <div class="grp"><div class="digits" id="h"></div><div class="lab">HOUR</div></div>
+    <div class="colon">:</div>
+    <div class="grp"><div class="digits" id="m"></div><div class="lab">MIN</div></div>
+    <div class="colon">:</div>
+    <div class="grp"><div class="digits" id="s"></div><div class="lab">SEC</div></div>
+  </div>
+  </div>
+
+  <button class="gift" id="gift" aria-label="プレゼント" disabled>
+    <div class="burst" id="burst"></div>
+    <svg viewBox="0 0 1291 2079" aria-hidden="true">
+      <defs><clipPath id="inbox"><rect x="0" y="0" width="1291" height="2079"/></clipPath></defs>
+      <g class="closed" transform="translate(0 675)">
+        <path d="M53.4043 660.459H1236.69V1321.12C1236.69 1366.33 1199.98 1403.04 1154.76 1403.04H135.328C90.1163 1403.04 53.4043 1366.33 53.4043 1321.12V660.459Z" fill="#F2EDE2"/>
+        <path d="M1236.69 679.197H53.4043V753.748H1236.69V679.197Z" fill="#E8DFD2"/>
+        <path d="M1223.58 430.304H66.5629C29.8012 430.304 0 460.105 0 496.867V655.03C0 691.792 29.8012 721.593 66.5629 721.593H1223.58C1260.34 721.593 1290.14 691.792 1290.14 655.03V496.867C1290.14 460.105 1260.34 430.304 1223.58 430.304Z" fill="#F2EDE2"/>
+        <path d="M743.098 329.024H547.044V1403.04H743.098V329.024Z" fill="#C11826"/>
+        <path d="M708.076 309.416H582.067C553.902 309.416 531.07 332.248 531.07 360.413V425.491C531.07 453.657 553.902 476.489 582.067 476.489H708.076C736.241 476.489 759.073 453.657 759.073 425.491V360.413C759.073 332.248 736.241 309.416 708.076 309.416Z" fill="#C11826"/>
+        <path d="M601.985 416.889L326.005 794.608L292.16 688.568L181.717 668.241L430.406 415.558L601.985 416.889Z" fill="#C11826"/>
+        <path d="M437.37 49.6145C342.492 -10.3434 181.717 -51.7148 110.802 145.567C51.7658 309.875 181.666 415.608 299.738 430.303C406.341 443.616 592.205 430.303 592.205 430.303L620.367 332.404C620.367 332.404 552.319 122.168 437.37 49.6145ZM358.211 347.509C224.113 297.587 207.472 173.575 207.472 173.575C207.472 173.575 293.696 135.532 410.13 218.07C526.564 300.608 570.445 388.317 570.445 388.317C570.445 388.317 458.107 384.682 358.211 347.509Z" fill="#C11826"/>
+        <path d="M688.158 416.889L964.138 794.608L997.983 688.568L1108.43 668.241L859.737 415.558L688.158 416.889Z" fill="#C11826"/>
+        <path d="M852.774 49.6158C947.651 -10.2908 1108.43 -51.7134 1179.34 145.569C1238.38 309.877 1108.48 415.609 990.405 430.304C883.802 443.617 697.938 430.304 697.938 430.304L669.777 332.406C669.777 332.406 737.825 122.169 852.774 49.6158ZM931.932 347.51C1066.03 297.588 1082.67 173.576 1082.67 173.576C1082.67 173.576 996.447 135.533 880.013 218.071C763.579 300.609 719.699 388.319 719.699 388.319C719.699 388.319 832.037 384.683 931.932 347.51Z" fill="#C11826"/>
+      </g>
+      <g class="opened">
+        <path d="M1254.49 1431.09L1143.15 1318C1136.7 1310.81 1127.47 1306.68 1117.85 1306.68H173.205C163.526 1306.68 154.299 1310.81 147.903 1318L36.5653 1431.09C30.6786 1437.38 27.3956 1445.7 27.3956 1454.3V2010.31C27.3956 2047.84 57.7914 2078.23 95.3192 2078.23H1195.790C1233.32 2078.23 1263.72 2047.84 1263.72 2010.31V1454.3C1263.72 1445.7 1260.43 1437.38 1254.55 1431.09H1254.49Z" fill="#F2EDE2"/>
+        <path d="M71.8292 1442.53C62.3765 1442.47 57.169 1431.49 63.1123 1424.13L161.545 1324.06C165.847 1318.45 172.469 1315.17 179.545 1315.17H1111.46C1118.53 1315.17 1125.15 1318.45 1129.46 1324.06L1227.89 1424.13C1233.83 1431.49 1228.62 1442.47 1219.17 1442.53H71.8292Z" fill="#D6C7B1"/>
+        <g class="lid">
+        <path d="M1290.26 590.935L1267.68 424.636C1261.96 382.523 1226.02 351.165 1183.57 351.165H107.489C65.0369 351.165 29.094 382.523 23.3771 424.636L0.735946 590.935C-2.0942 611.878 3.50949 633.048 16.3584 649.802L79.6404 732.442C87.112 742.235 98.7722 747.952 111.112 747.952H1179.95C1192.28 747.952 1203.89 742.235 1211.42 732.442L1274.7 649.802C1287.55 633.048 1293.15 611.878 1290.32 590.935H1290.26Z" fill="#F2EDE2"/>
+        <path d="M645.5 613.18L26.5468 618.614C17.0941 618.671 11.8867 629.652 17.83 637.01L93.6213 731.424C97.9231 737.027 104.546 740.31 111.621 740.31H1179.44C1186.51 740.31 1193.13 737.027 1197.44 731.424L1273.23 637.01C1279.17 629.652 1273.960 618.671 1264.51 618.614L645.557 613.18H645.5Z" fill="#D6C7B1"/>
+        <path d="M735.782 365.769H555.275V613.69H735.782V365.769Z" fill="#C11826"/>
+        <path d="M590.482 313.865L350.089 639.332L314.26 539.145L210.11 520.975L409.183 312.676L590.482 313.865Z" fill="#C11826"/>
+        <path d="M446.937 38.7734C366.844 -11.773 215.77 -43.4706 163.809 145.527C124.809 287.543 231.223 347.543 330.787 359.939C420.73 371.146 590.425 362.599 590.425 362.599L619.576 279.223C619.576 279.223 543.841 100.018 446.88 38.7734H446.937ZM379.24 277.977C266.09 235.865 253.015 143.376 253.015 143.376C253.015 143.376 325.75 111.282 423.956 180.903C522.219 250.525 556.69 298.072 556.69 298.072C556.69 298.072 463.521 309.279 379.24 277.921V277.977Z" fill="#C11826"/>
+        <path d="M700.518 313.865L940.911 639.332L976.74 539.145L1080.89 520.975L881.817 312.676L700.518 313.865Z" fill="#C11826"/>
+        <path d="M844.12 38.7734C924.156 -11.773 1075.23 -43.4706 1127.19 145.527C1166.19 287.543 1059.78 347.543 960.212 359.939C870.27 371.146 700.575 362.599 700.575 362.599L671.424 279.223C671.424 279.223 747.159 100.018 844.12 38.7734ZM911.76 277.977C1024.91 235.865 1037.98 143.376 1037.98 143.376C1037.98 143.376 965.25 111.282 867.044 180.903C768.781 250.525 734.31 298.072 734.31 298.072C734.31 298.072 827.478 309.279 911.76 277.921V277.977Z" fill="#C11826"/>
+        <path d="M690.725 243.959H600.217C569.081 243.959 543.841 269.2 543.841 300.336V336.505C543.841 367.641 569.081 392.882 600.217 392.882H690.725C721.861 392.882 747.102 367.641 747.102 336.505V300.336C747.102 269.2 721.861 243.959 690.725 243.959Z" fill="#C11826"/>
+        </g>
+        <g clip-path="url(#inbox)"><g class="env">
+        <path d="M590.029 775.913L226.242 1053.32C210.733 1065.72 211.695 1089.61 228.167 1100.7L609.501 1347.83C631.406 1362.04 659.651 1362.04 681.556 1347.83L1062.89 1100.7C1079.36 1089.61 1080.27 1065.72 1064.81 1053.32L701.028 775.913C668.594 749.989 622.519 749.989 590.029 775.913Z" fill="#C11826"/>
+        <path d="M935.137 897.212H355.806C323.858 897.212 297.958 923.111 297.958 955.06V1493.75C297.958 1525.7 323.858 1551.6 355.806 1551.6H935.137C967.086 1551.6 992.986 1525.7 992.986 1493.75V955.06C992.986 923.111 967.086 897.212 935.137 897.212Z" fill="#FAF8ED"/>
+        <path d="M1075.63 1079.19C1074.78 1087.51 1070.53 1095.49 1062.83 1100.65L681.499 1347.77C659.594 1361.98 631.349 1361.980 609.444 1347.77L228.11 1100.65C220.412 1095.44 216.167 1087.46 215.318 1079.19H215.148V1663.17H1075.8V1079.19H1075.63Z" fill="#ECE4D7"/>
+        </g></g>
+        <path d="M145.187 1442.53V2078.23H645.5H1145.81V1442.53H145.187Z" fill="#F2EDE2"/>
+        <path d="M735.782 1457.87H555.275V2078.23H735.782V1457.87Z" fill="#C11826"/>
+      </g>
+    </svg>
+  </button>
+  <div class="hint" id="hint" aria-label="TAP THE CARD"></div>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true">
+  <p class="msg" id="msg"></p>
+  <div class="player" id="player">
+    <canvas class="wave" id="wave" aria-hidden="true"></canvas>
+    <button class="pp paused" id="pp" aria-label="再生">
+      <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3" height="14" rx=".5"/><rect x="14" y="5" width="3" height="14" rx=".5"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a.6.6 0 0 0 .9.5l10.2-6.5a.6.6 0 0 0 0-1L8.9 5a.6.6 0 0 0-.9.5z"/></svg>
+    </button>
+  </div>
+  <div class="car" id="car" aria-hidden="true"><div class="car-body" id="carBody"><img src="car.webp" alt=""><div class="plate-tint" id="plateTint"></div><img class="digits" id="digits" src="digits.webp" alt=""></div></div>
+</div>
+<!-- car is inside the overlay so it stays sharp above the blur -->
+<audio id="bgm" preload="auto" loop playsinline></audio>
+
+<script>
+{
+  // 2026-12-25 00:00 JST
+  const TARGET = Date.parse('2026-12-25T00:00:00+09:00');
+  const SECRET = '2oGlh/DrkOzb0bSCbpHjzobxjtau4JHjxobxjtav3ZHg2YHKn9qR5Q==';
+  const KEY = '25-drawer';
+  const SHOW_DUMMY_IN_TEST = false; // true にすると #test でダミーの文言を出す
+  // portfolio demo: always counts down 8 seconds from page load
+  const TEST = true;
+  const REAL_PREVIEW = true;
+  const target = TEST ? Date.now() + 8000 : TARGET;
+
+  // server clock (GitHub Pages Date header) so changing the phone's clock doesn't help
+  let offset = 0;
+  const sync = () => fetch(location.href.split('#')[0], {method:'HEAD', cache:'no-store'})
+    .then(r => { const d = Date.parse(r.headers.get('date')); if (!isNaN(d)) offset = d + 500 - Date.now(); })
+    .catch(() => {});
+  const now = () => Date.now() + offset;
+
+  const decode = () => {
+    if (TEST && !REAL_PREVIEW && SHOW_DUMMY_IN_TEST) return '〇〇の中を\n探せ！';
+    const b = Uint8Array.from(atob(SECRET), c => c.charCodeAt(0));
+    const k = new TextEncoder().encode(KEY);
+    return new TextDecoder().decode(b.map((x, i) => x ^ k[i % k.length]));
+  };
+
+  const els = {h: document.getElementById('h'), m: document.getElementById('m'), s: document.getElementById('s')};
+  const shown = {h: '', m: '', s: ''};
+
+  function makeSpan(ch) { const sp = document.createElement('span'); sp.textContent = ch; return sp; }
+
+  function setGroup(key, str, animate) {
+    const box = els[key];
+    if (box.children.length !== str.length) {
+      box.replaceChildren(...[...str].map(ch => { const c = document.createElement('div'); c.className = 'cell'; c.appendChild(makeSpan(ch)); return c; }));
+      shown[key] = str; return;
+    }
+    [...str].forEach((ch, i) => {
+      if (shown[key][i] === ch) return;
+      const cell = box.children[i];
+      // keep only the digit currently on screen; drop anything left from earlier ticks
+      const spans = [...cell.children];
+      const old = spans.pop();
+      spans.forEach(x => x.remove());
+      const sp = makeSpan(ch);
+      cell.appendChild(sp);
+      if (animate && !document.hidden && sp.animate) {
+        const o = { duration: 550, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' };
+        sp.animate([{ transform: 'translateY(-70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], o);
+        const out = old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(70%)', opacity: 0 }], o);
+        out.onfinish = () => old.remove();
+        setTimeout(() => old.remove(), 700);
+      } else {
+        old.remove();
+      }
+    });
+    shown[key] = str;
+  }
+
+  const gift = document.getElementById('gift');
+  const ov = document.getElementById('ov');
+  const msg = document.getElementById('msg');
+  let opened = false, timer;
+
+  function render(animate) {
+    const left = Math.max(0, Math.floor((target - now()) / 1000));
+    const p = n => String(n).padStart(2, '0');
+    setGroup('h', p(Math.floor(left / 3600)), animate);
+    setGroup('m', p(Math.floor(left % 3600 / 60)), animate);
+    setGroup('s', p(left % 60), animate);
+    if (left === 0 && !opened && !pending) openGift();
+  }
+
+  // countdown done -> open only while the page is actually on screen
+  let pending = false;
+  function openGift() {
+    clearTimeout(timer);
+    if (opened) return;
+    if (document.hidden) { pending = true; return; }
+    opened = true; pending = false;
+    setTimeout(() => {
+      gift.classList.add('open');
+      swapLead();
+      setTimeout(burst, 180);
+      if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {}
+      setTimeout(() => { gift.classList.add('ready'); gift.disabled = false; }, 1600);
+    }, 1000);
+  }
+
+  // lead copy: "0になったら会いましょう" -> "メリークリスマス" as the box opens
+  function swapLead() {
+    const lead = document.querySelector('.lead');
+    if (!lead || !lead.animate) { if (lead) lead.textContent = 'メリークリスマス'; return; }
+    lead.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease', fill: 'forwards' }).onfinish = () => {
+      lead.textContent = 'メリークリスマス';
+      lead.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+    };
+  }
+
+  // confetti: small Christmas-colour dots popping out behind the box
+  // gold + silver
+  const COLORS = ['#DCC072', '#E6CF92', '#D2B263', '#EDDDB0', '#C3C7CD', '#CDD1D6', '#B8BCC2', '#D6D9DD'];
+  function burst() {
+    const host = document.getElementById('burst');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const W = gift.clientWidth;
+    for (let i = 0; i < 90; i++) {
+      const d = document.createElement('i');
+      d.className = 'dot';
+      const size = 3.5 + Math.random() * 6.5;
+      d.style.width = d.style.height = size + 'px';
+      d.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+      d.style.margin = (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px';
+      host.appendChild(d);
+      // mostly upward fan, -165deg..-15deg
+      const a = (-190 + Math.random() * 200) * Math.PI / 180;
+      const r = W * (0.5 + Math.random() * 0.85);
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      const dur = 1300 + Math.random() * 700, delay = Math.random() * 80;
+      d.animate([
+        { transform: 'translate(0,0) scale(.4)' },
+        { transform: `translate(${x}px,${y}px) scale(.9)` }
+      ], { duration: dur, delay, easing: 'cubic-bezier(.1,.8,.25,1)', fill: 'both' });
+      d.animate([
+        { opacity: 0 }, { opacity: .9, offset: .05 }, { opacity: .9, offset: .55 }, { opacity: 0 }
+      ], { duration: dur, delay, easing: 'linear', fill: 'both' })
+        .finished.then(() => d.remove());
+    }
+  }
+
+  const hint = document.getElementById('hint');
+  [...'TAP THE CARD'].forEach((ch, i) => {
+    const sp = document.createElement('span'); sp.textContent = ch; sp.style.setProperty('--i', i);
+    sp.setAttribute('aria-hidden', 'true'); hint.appendChild(sp);
+  });
+
+  // ---- music: looping BGM with a waveform driven by the track's pre-analysed loudness ----
+  const bgm = document.getElementById('bgm');
+  const pp = document.getElementById('pp');
+  const wave = document.getElementById('wave');
+  const ENV = 'ehc977a521cgbhjjkggjjjiffdggfecehhhfeiife8hhgfejjjfdhg8alkigfhgjjifbiihfagjjigkjgfgdhffeeigfedkibijjjhijhmlihelkkkhhedd7hgeehghjhghkkkiffa8ehkjkiihjjiifhkjhelllmlmligdjnkhfhjggfdccdggjhgkjgghffjliheelkiicijhfdfgffeikigehgabkkiggjikkjgehigecjjjjhkkhgkjjjhgfjhgfejmjkkihfgjhjjihflllljkhffelhgiimnljhlkkjjhifeigklkkekhfc6ommkiikifklnjiglnmihgihgdebb6ckkieb86pidegkgcgkkhggfgedc88mkggikgeijigggecb79hjjkifekihc8gljeagjifbfkgegihdadihfed7fdafjknlkjklkjjkkjiikkmlkmmkjjijjkjihjhehhijgijkkifdfkljgcedcbbklkihfikkjeb965ijihggfed96kjhgfih7gjhhggfffc63jlihhgjc5gjiggffjfdbfikkiecghheagnnigkjhfebhgedeiigebifcfjhc9dbkhhihlljikjjjijihiiiklnkiigljhigjgejkljhfckige8hkig96hjiabmiheaoojigifacigfcchfkkdefhieedijhecdggc6hjig9bjhgedffghiggbbffigfhghic6chgf94jkifdjjgecdjigecgdcdedcddfefdegfljfcilmkiikjiieigedfgghecgiljkiihgjmkjjg9dffechilkhjjgfjilmkfhkmkhijiggecb843bgggijkjjijlkgfihjha9chigbcjjiiikkigjkihdhhgafkjkkjjljlkhhkjjjjmlijliljihiifdedklhjjhgdgigjihggkkkjgkfdcdlgehhmmkigljijgfhdehfkkkidkgeb6ommjhijhflmmhhhloljggihfcec96clkidb8bphedhkfdhljhhgggegbbimkfhilgfjjigggeda7cikkkifekigc8hljdahkhechjgeiigcchiffdb8eeaejlnmkkkkkjjkkjijklmlknmkjjjjkkjihjgegiiigijlkhedfklifcfdcbekljiggikkidb966jiihggfed88kihgfjf5hjghgffffb64lkhhhgjb4hkhhgfgjedagjkkhedhige8inmigljgfeehgedhhigdbifcgkfb9dalhhihmkijkjjjhjhiiihllmkihhmihigjgfjjljhedlhgc7ikig87ijh9hlihdapojigieafigfadieliejhifeedikhecfddddikigcdihgfefdcffdd9gkjkijjjkjhbchgec8kkiiejjhfcfjggeegddeec84kjhhfijimkhgillkjggedc6ifeehhijhgijkjhefa5ghkkjihhkjihgikjejkllmlmkifelnighiiggedbcchiigikighgfgllhfeiljihejjgedggfeejjhgdie9ikkhgijikkiffiifdckjjifmjghkjjihgihggedllhljiheiiijjigjllllhkgffhkggjholkhhnijjhhhdhhglklielgeb6ommjhjjhglnmiiiloljhhjifdec96eljica8kogeehkfeiljhhggfefbakmjghhlffjjhggged96dikkkhfekifc7jlid9hkhecijfeiifcdihffda8fd9fkmnlkkkkkjjkkjijklmlknmkjjijkjjihjffhhihgijlkgedhkliecfdbbfkljifhikkhda867jihhggeec8bkhhgekc5ijghgffefa59ljghggja9ikhgffiiedbgjkkgdehigd7knlhgligedfgfddhhifcciedhjfbbd8lhiihmjijkjjiijhiiiilmmjigjligigjfgkjligegkhgc7kjie7cjjg8kjhhcdpnjigiadkiihhhhjjjggemfefhkeeiljhhggfffbakmjghilffkiigggdd96ejkkkhggkifc9jlic9ikhfdijffiiedeihffda8fd9gkmnljkkkkjjkkjijkllllmmkjjjkkjjhhjgfhhiigiklkhedhlliedfdbbglljifhikkhca86akihhggeeb8dkhhgfkc7ijgggffef95bljghhgj9cijgggfiiedchjkkgefhhfd9lnlhgligfdghfddhiifceiedijebbd8lhiihmjijkjjiijgiiiilmmjigklhgihjfgkjligeijhgb6kjid6djjf8lihgbfqmjhgic974mmjiggggfda9896422000000000000000000000000000000000';
+  const ENV_FPS = 20;
+  const envVals = [...ENV].map(c => parseInt(c, 36));
+  const ENV_MAX = Math.max(...envVals) || 1;
+  let started = false, amp = 0, raf = 0, wantPlay = false;
+
+  // the track is stored scrambled (bgm.dat), restored in the browser and played from a blob URL
+  const BGM_KEY = Uint8Array.from(atob('KD2G6hi9hC4aPjMGfWVap0uwfRtG06zeAoG7xyBA9s4Hr5kb0PJ1jaZPq8Gz+K3nlwEtHKhdEvnkStEUe+P3zw=='), c => c.charCodeAt(0));
+  fetch('bgm.dat').then(r => r.arrayBuffer()).then(buf => {
+    const b = new Uint8Array(buf), k = BGM_KEY, n = k.length;
+    for (let i = 0; i < b.length; i++) b[i] ^= k[i % n];
+    bgm.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+    bgm.load();
+    if (wantPlay) bgm.play().catch(syncButton);
+  }).catch(() => {});
+  function startMusic() {
+    if (bgm.currentSrc || bgm.src) bgm.play().catch(syncButton);
+    else wantPlay = true;
+  }
+
+  function level(t) {
+    const n = envVals.length, x = ((t * ENV_FPS) % n + n) % n, i = Math.floor(x), f = x - i;
+    return (envVals[i] * (1 - f) + envVals[(i + 1) % n] * f) / ENV_MAX;
+  }
+
+  function drawWave() {
+    const dpr = window.devicePixelRatio || 1;
+    const W = wave.clientWidth, H = wave.clientHeight;
+    if (wave.width !== Math.round(W * dpr) || wave.height !== Math.round(H * dpr)) { wave.width = Math.round(W * dpr); wave.height = Math.round(H * dpr); }
+    const g = wave.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    const playing = !bgm.paused;
+    amp += ((playing ? 1 : 0) - amp) * 0.09;
+    const t = bgm.currentTime || 0, clock = performance.now() / 1000;
+    const step = 4, N = Math.floor(W / step), mid = H / 2;
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1) - 0.5;
+      const shape = 0.18 + 0.82 * Math.exp(-(u * u) / (2 * 0.17 * 0.17));
+      const lev = Math.pow(level(t - Math.abs(u) * 0.5), 0.6);
+      const jit = 0.5 + 0.5 * Math.abs(Math.sin(clock * 6.1 + i * 1.73) * Math.sin(clock * 2.3 + i * 0.61));
+      const h = Math.max(1, H * 0.95 * shape * lev * jit * amp);
+      g.fillRect(i * step + (W - (N - 1) * step - 1) / 2, mid - h / 2, 1, h);
+    }
+    // number plate digits glow with the music once the car has stopped
+    const glow = carArrived ? Math.min(1, Math.max(0, (level(t) - 0.42) * 2.4)) * amp : 0;
+    digitsEl.style.opacity = glow.toFixed(3);
+    // plate face: soft gold / rose / mint, slowly rotating, brighter when the music swells
+    if (carArrived) {
+      const ang = (clock * 45) % 360;
+      tintEl.style.background = `linear-gradient(${ang.toFixed(1)}deg, #F3D9A0, #F6C3CC 35%, #BFE8D6 68%, #F3D9A0)`;
+      tintEl.style.opacity = ((0.3 + 0.7 * level(t)) * amp).toFixed(3);
+      // small hop on accents, only in the louder passages
+      if (t < lastBounce) lastBounce = -9;               // track looped
+      const lv = level(t);
+      if (amp > 0.5 && smooth(t) > SMOOTH_TH && lv > 0.6 && lv - level(t - 0.12) > 0.12 && t - lastBounce > 0.4) {
+        lastBounce = t;
+        bodyEl.animate([
+          { transform: 'none' },
+          { transform: 'translateY(-3.5%)', offset: .4, easing: 'ease-in' },
+          { transform: 'translateY(.6%) scaleY(.985)', offset: .78, easing: 'ease-out' },
+          { transform: 'none' }
+        ], { duration: 380, easing: 'cubic-bezier(.3,.7,.4,1)' });
+      }
+    } else { tintEl.style.opacity = 0; }
+    if (ov.classList.contains('on') || amp > 0.002) raf = requestAnimationFrame(drawWave); else raf = 0;
+  }
+  // ---- car: drives in from the far right, stops with a small nose dip ----
+  const carEl = document.getElementById('car');
+  const digitsEl = document.getElementById('digits');
+  let carShown = false, carArrived = false, lastBounce = -9;
+  const tintEl = document.getElementById('plateTint');
+  const bodyEl = document.getElementById('carBody');
+  // ~2s rolling loudness, used to find the louder passages of the song
+  const envSmooth = envVals.map((_, i) => { let s = 0, n = 0; for (let j = i - 30; j <= i + 10; j++) { if (j >= 0 && j < envVals.length) { s += envVals[j]; n++; } } return s / n / ENV_MAX; });
+  const SMOOTH_TH = [...envSmooth].sort((a, b) => a - b)[Math.floor(envSmooth.length * 0.7)];
+  function smooth(t) { const n = envSmooth.length; return envSmooth[((Math.floor(t * ENV_FPS) % n) + n) % n]; }
+  // keep the car below the play/pause button: shrink it on short screens
+  const CAR_RATIO = 646 / 900, CAR_GAP = 16;
+  function fitCar() {
+    const ovH = ov.clientHeight, vw = ov.clientWidth;
+    const pb = document.getElementById('pp').getBoundingClientRect().bottom - ov.getBoundingClientRect().top;
+    const bottom = parseFloat(getComputedStyle(carEl).bottom) || 0;
+    const room = ovH - bottom - pb - CAR_GAP;                      // height left under the button
+    const w = Math.max(200, Math.min(vw * 0.9, 460, room / CAR_RATIO));
+    carEl.style.setProperty('--w', w + 'px');
+  }
+  window.addEventListener('resize', () => { if (carShown) fitCar(); });
+  function showCar() {
+    fitCar();
+    if (carShown) return;
+    carShown = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !carEl.animate) {
+      carEl.style.opacity = 1; carArrived = true; return;
+    }
+    setTimeout(() => {
+      carEl.animate([
+        { transform: 'translate(6%,-95%) scale(.16)', opacity: 0, easing: 'cubic-bezier(.2,.55,.25,1)' },
+        { opacity: 1, offset: .15 },
+        { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .8, easing: 'ease-out' },
+        { transform: 'translate(0,1.6%) rotate(.7deg) scale(1)', opacity: 1, offset: .9, easing: 'ease-in-out' },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 1700, fill: 'forwards' }).onfinish = () => { carArrived = true; kickWave(); };
+    }, 1500);
+  }
+  function kickWave() { if (!raf) raf = requestAnimationFrame(drawWave); }
+
+  function syncButton() {
+    const paused = bgm.paused;
+    pp.classList.toggle('paused', paused);
+    pp.setAttribute('aria-label', paused ? '再生' : '一時停止');
+    kickWave();
+  }
+  bgm.addEventListener('play', syncButton);
+  bgm.addEventListener('pause', syncButton);
+  pp.addEventListener('click', e => {
+    e.stopPropagation();
+    if (bgm.paused) startMusic(); else bgm.pause();
+  });
+  document.getElementById('player').addEventListener('click', e => e.stopPropagation());
+
+  gift.addEventListener('click', () => {
+    if (!gift.classList.contains('ready')) return;
+    msg.innerHTML = '';
+    decode().split('\n').forEach(line => { const s = document.createElement('span'); s.textContent = line; msg.appendChild(s); });
+    ov.classList.add('on');
+    // first tap starts the music (needs this tap as the user gesture); later taps keep whatever state it is in
+    if (!started) { started = true; startMusic(); }
+    showCar();
+    kickWave();
+  });
+  // closing the message keeps the music playing
+  ov.addEventListener('click', () => ov.classList.remove('on'));
+
+  // tick right after each whole second, so digits change exactly once per second
+  function tick() {
+    if (opened) return;
+    render(true);
+    if (opened || pending) return;
+    const ms = ((target - now()) % 1000 + 1000) % 1000;
+    timer = setTimeout(tick, ms + 15);
+  }
+
+  render(false);
+  sync().then(() => { render(false); tick(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || opened) return;
+    if (pending) { render(false); openGift(); return; }
+    clearTimeout(timer);
+    sync().then(() => { render(false); tick(); });
+  });
+}
+</script>
+</body>
+</html>
